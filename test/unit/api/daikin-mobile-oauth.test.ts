@@ -192,6 +192,73 @@ describe('DaikinMobileOAuth', () => {
       );
     });
 
+    // Replays the given responses in order and records the URL of each request.
+    function mockSequence(responses: Array<() => ReturnType<typeof mockHttpsResponse>>): string[] {
+      const urls: string[] = [];
+      vi.mocked(https.request).mockImplementation((...args: any[]) => {
+        const urlArg = typeof args[0] === 'string' ? args[0] : args[0]?.href || '';
+        const callback = typeof args[1] === 'function' ? args[1] : args[2];
+        urls.push(urlArg || (args[0]?.hostname ?? '') + (args[0]?.path ?? ''));
+        const next = responses[urls.length - 1] ?? (() => mockHttpsResponse(500, 'Unexpected call'));
+        return next()(urlArg, callback);
+      });
+      return urls;
+    }
+
+    const oidcRedirect = (ctx: string) => () => mockHttpsResponse(302, '', {
+      location: 'https://id.daikin.eu/?context=' + ctx + '&mode=login',
+    });
+    const sdkBootstrap = () => mockHttpsResponse(200, '{}', { 'set-cookie': ['gig_canary=abc; Path=/'] });
+    const pendingRegistration = () => mockHttpsResponse(200, JSON.stringify({
+      errorCode: 206001,
+      regToken: 'reg-token-abc',
+      data: { profile: { countryResidence: 'FR', communicationLanguage: 'fr' } },
+      profile: { firstName: 'Jean', lastName: 'Dupont' },
+    }));
+
+    it('should restart even when accounts.register returns no login_token', async () => {
+      const oauth = new DaikinMobileOAuth(mockConfig, onTokenUpdate, onError, onLog);
+      const urls = mockSequence([
+        oidcRedirect('ctx-1'),
+        sdkBootstrap,
+        pendingRegistration,
+        () => mockHttpsResponse(200, JSON.stringify({ errorCode: 0, sessionInfo: {} })),
+        oidcRedirect('ctx-2'),
+        sdkBootstrap,
+        () => mockHttpsResponse(200, JSON.stringify({ errorCode: 0, sessionInfo: { login_token: 'fresh' } })),
+        () => mockHttpsResponse(302, '', { location: 'daikinunified://login?code=fresh-code' }),
+        () => mockHttpsResponse(200, JSON.stringify({
+          access_token: 'at', refresh_token: 'rt', token_type: 'Bearer', expires_in: 3600,
+        })),
+      ]);
+
+      const tokenSet = await oauth.authenticate();
+
+      expect(tokenSet.access_token).toBe('at');
+      expect(urls).toHaveLength(9);
+      expect(urls[7]).toContain('context=ctx-2');
+      expect(urls[7]).toContain('login_token=fresh');
+    });
+
+    it('should fail without registering again when the restarted login is still pending', async () => {
+      const oauth = new DaikinMobileOAuth(mockConfig, onTokenUpdate, onError, onLog);
+      const urls = mockSequence([
+        oidcRedirect('ctx-1'),
+        sdkBootstrap,
+        pendingRegistration,
+        () => mockHttpsResponse(200, JSON.stringify({ errorCode: 0 })),
+        oidcRedirect('ctx-2'),
+        sdkBootstrap,
+        pendingRegistration,
+      ]);
+
+      await expect(oauth.authenticate()).rejects.toThrow(
+        'Daikin still reports pending registration after registration completion.',
+      );
+      expect(urls).toHaveLength(7);
+      expect(urls.filter(u => u.includes('accounts.register'))).toHaveLength(1);
+    });
+
     it('should derive name from email when profile names are missing', async () => {
       const oauth = new DaikinMobileOAuth(mockConfig, onTokenUpdate, onError, onLog);
 
