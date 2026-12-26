@@ -18,6 +18,7 @@ import { SwingController } from './climate-control/swing-controller';
 import { AutoSetpointSync, SetpointResolver } from './climate-control/setpoint-resolver';
 import type { ThresholdKind } from './climate-control/setpoint-resolver';
 import { SeparateFanService } from './climate-control/separate-fan.service';
+import { TemperatureSensorsService } from './climate-control/temperature-sensors.service';
 
 const DEFAULT_COOLING_TEMPERATURE = 25;
 
@@ -34,6 +35,7 @@ export class ClimateControlService {
   readonly setpoints: SetpointResolver;
   private readonly autoSetpointSync: AutoSetpointSync;
   private readonly separateFan: SeparateFanService;
+  private readonly temperatureSensors: TemperatureSensorsService;
   private lastOperationMode?: DaikinOperationModes;
 
   constructor(
@@ -52,6 +54,8 @@ export class ClimateControlService {
     this.setpoints = new SetpointResolver(getDevice, managementPointId, accessory.UUID);
     this.autoSetpointSync = new AutoSetpointSync(getDevice, managementPointId, this.setpoints, platform.log, this.name);
     this.separateFan = new SeparateFanService(platform, accessory, this.name);
+    this.temperatureSensors = new TemperatureSensorsService(platform, accessory, this.name,
+      (dataKey) => this.getData('sensoryData', '/' + dataKey).value);
 
     const { Characteristic } = this.platform;
     this.featureManager = new FeatureManager(platform, accessory, managementPointId);
@@ -96,6 +100,9 @@ export class ClimateControlService {
 
     // Set up the optional standalone Fan service (fan speed + oscillation tile)
     this.setupSeparateFanService();
+
+    // Set up the optional room and outdoor temperature sensor tiles
+    this.temperatureSensors.setup();
   }
 
   private get device(): DaikinCloudDevice {
@@ -187,6 +194,7 @@ export class ClimateControlService {
       this.service.getCharacteristic(Characteristic.CurrentHeaterCoolerState).updateValue(currentState);
       this.service.getCharacteristic(Characteristic.TargetHeaterCoolerState).updateValue(this.targetHeaterCoolerState(operationMode));
       this.service.getCharacteristic(Characteristic.CurrentTemperature).updateValue(this.currentTemperature());
+      this.temperatureSensors.refresh();
 
       const coolingTemp = this.setpoints.read(DaikinOperationModes.COOLING).value;
       if (coolingTemp !== undefined) {

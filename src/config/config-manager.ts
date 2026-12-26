@@ -24,7 +24,7 @@ import { StringUtils } from '../utils/strings';
  * - `extra`: switches that follow the legacy `showExtraFeatures` catch-all when
  *   their own key is not set.
  * - `standalone`: default off and never follow `showExtraFeatures` (a separate
- *   Fan tile, and a switch that installs firmware).
+ *   Fan tile, temperature sensor tiles, and a switch that installs firmware).
  *
  * Kept in sync with config.schema.json and homebridge-ui/public/script.js by
  * test/unit/config/feature-config-keys.test.ts.
@@ -44,6 +44,8 @@ export const FEATURE_CONFIG_KEYS = {
   ],
   standalone: [
     'showSeparateFanControl',
+    'showRoomTemperatureSensor',
+    'showOutdoorTemperatureSensor',
     'showFirmwareUpdateSwitch',
   ],
 } as const;
