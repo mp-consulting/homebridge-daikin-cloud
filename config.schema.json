@@ -180,7 +180,7 @@
         "type": "boolean",
         "required": false,
         "default": false,
-        "description": "Expose the outdoor temperature measured by the outdoor unit as a separate temperature sensor tile (only if your device reports it)."
+        "description": "Expose the outdoor temperature measured by the outdoor unit as a separate temperature sensor accessory, which you can put in its own room (only if your device reports it)."
       },
       "showHolidayMode": {
         "title": "Show Holiday Mode Switch",
