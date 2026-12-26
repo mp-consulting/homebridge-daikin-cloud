@@ -19,7 +19,7 @@ import {
 } from '../constants';
 import { httpRequest, type TransportResponse } from './http-transport';
 import { GigyaLoginResultSchema } from './daikin-schemas';
-import { TokenClient, isInvalidGrant, parseJsonBody, parseTokenResponse } from './token-client';
+import { TokenClient, describeInvalidFields, isInvalidGrant, parseJsonBody, parseTokenResponse } from './token-client';
 import { sleep } from '../utils/sleep';
 
 interface PKCEPair {
@@ -37,9 +37,38 @@ type GigyaLoginResult = z.infer<typeof GigyaLoginResultSchema>;
  * account lockout.
  */
 export class CredentialsRejectedError extends Error {
-  constructor(message: string, readonly gigyaErrorCode: number, options?: ErrorOptions) {
+  constructor(
+    message: string,
+    readonly gigyaErrorCode: number,
+    options?: ErrorOptions,
+    /** What the user has to do before another login can succeed, without a final period. */
+    readonly remedy = 'Fix the email or password in the plugin settings',
+  ) {
     super(message, options);
     this.name = 'CredentialsRejectedError';
+  }
+}
+
+/** Gigya's "Account Pending Registration" code. */
+const GIGYA_PENDING_REGISTRATION = 206001;
+
+/**
+ * Gigya accepted the email and password but keeps the account in "pending
+ * registration", and the plugin could not finish the registration itself.
+ * Logging in again cannot change that (each attempt would re-send the password
+ * and re-submit the registration), so it is handled like rejected credentials:
+ * no retry until the user has fixed it and restarted.
+ */
+export class RegistrationPendingError extends CredentialsRejectedError {
+  constructor() {
+    super(
+      `Login failed (${GIGYA_PENDING_REGISTRATION}): Daikin reports that the registration of this account is still pending `
+      + 'and the plugin could not complete it',
+      GIGYA_PENDING_REGISTRATION,
+      undefined,
+      'Finish the registration in the Daikin Onecta app (sign in and accept the terms)',
+    );
+    this.name = 'RegistrationPendingError';
   }
 }
 
@@ -48,24 +77,43 @@ function isGigyaRequestError(errorCode: number): boolean {
 }
 
 /**
- * Whether `error`, or an error it wraps through `cause`, is a
- * CredentialsRejectedError.
+ * The CredentialsRejectedError that `error` is, or wraps through `cause`.
  */
-export function isCredentialsRejected(error: unknown): boolean {
+export function findCredentialsRejected(error: unknown): CredentialsRejectedError | undefined {
   for (let e: unknown = error; e instanceof Error; e = e.cause) {
     if (e instanceof CredentialsRejectedError) {
-      return true;
+      return e;
     }
   }
-  return false;
+  return undefined;
+}
+
+export function isCredentialsRejected(error: unknown): boolean {
+  return findCredentialsRejected(error) !== undefined;
+}
+
+/**
+ * The Gigya error a response body carries, for a body that did not validate.
+ * Only errorCode and errorMessage are read: other fields can hold tokens or
+ * personal data.
+ */
+function describeGigyaError(body: unknown): string {
+  if (typeof body !== 'object' || body === null) {
+    return '';
+  }
+  const { errorCode, errorMessage } = body as Record<string, unknown>;
+  if (typeof errorCode !== 'number') {
+    return '';
+  }
+  return `; Gigya error ${errorCode}` + (typeof errorMessage === 'string' ? `: ${errorMessage.replace(/\s+/g, ' ').slice(0, 200)}` : '');
 }
 
 export class DaikinMobileOAuth extends TokenClient {
   private cookies = '';
   /**
-   * Set once Gigya rejected the configured credentials, so a dead refresh
-   * token does not lead to one login attempt per API request. Cleared by a
-   * successful authenticate().
+   * Set once Gigya rejected the configured credentials or left the account in
+   * pending registration, so a dead refresh token does not lead to one login
+   * attempt per API request. Cleared by a successful authenticate().
    */
   private credentialsRejected: CredentialsRejectedError | null = null;
 
@@ -103,11 +151,12 @@ export class DaikinMobileOAuth extends TokenClient {
         throw error;
       }
       if (this.credentialsRejected) {
+        const { message, gigyaErrorCode, remedy } = this.credentialsRejected;
         throw new CredentialsRejectedError(
-          `Refresh token rejected, and the configured credentials were rejected earlier (${this.credentialsRejected.message}). `
-          + 'Check the email and password in the plugin settings, then restart Homebridge.',
-          this.credentialsRejected.gigyaErrorCode,
+          `Refresh token rejected, and the login was refused earlier (${message}). ${remedy}, then restart Homebridge.`,
+          gigyaErrorCode,
           { cause: error },
+          remedy,
         );
       }
       this.onLog?.('Refresh token rejected (invalid_grant), logging in again with the configured credentials...');
@@ -323,18 +372,20 @@ export class DaikinMobileOAuth extends TokenClient {
 
     const result = this.parseGigyaResponse(response, DAIKIN_MOBILE_CONFIG.gigyaBaseUrl, 'Login failed');
 
-    if (result.errorCode === 206001) {
-      this.onLog?.('Account has pending registration (206001). Attempting to complete registration automatically...');
+    if (result.errorCode === GIGYA_PENDING_REGISTRATION) {
       if (result.sessionInfo?.login_token) {
+        this.onLog?.(`Account has pending registration (${GIGYA_PENDING_REGISTRATION}), but Daikin issued a login token anyway.`);
         return result.sessionInfo.login_token;
       }
-      if (result.regToken) {
-        if (!allowRegistration) {
-          throw new Error('Daikin still reports pending registration after registration completion.');
-        }
-        await this.completePendingRegistration(result.regToken, result.data, result.profile);
-        return null;
+      // Without a regToken there is nothing to complete, and a login that is
+      // still pending right after the registration went through will not
+      // change by registering again.
+      if (!result.regToken || !allowRegistration) {
+        throw new RegistrationPendingError();
       }
+      this.onLog?.(`Account has pending registration (${GIGYA_PENDING_REGISTRATION}). Attempting to complete registration automatically...`);
+      await this.completePendingRegistration(result.regToken, result.data, result.profile);
+      return null;
     }
 
     if (isGigyaRequestError(result.errorCode)) {
@@ -497,12 +548,16 @@ export class DaikinMobileOAuth extends TokenClient {
   /**
      * Parse and validate a Gigya response. Non-JSON bodies (proxy/WAF pages)
      * and unexpected shapes become readable errors instead of a SyntaxError.
+     * A shape error names the fields that did not validate, never their values.
      */
   private parseGigyaResponse(response: TransportResponse, url: string, context: string): GigyaLoginResult {
     const body = parseJsonBody(response, url, context);
     const result = GigyaLoginResultSchema.safeParse(body);
     if (!result.success) {
-      throw new Error(`${context}: ${new URL(url).hostname} returned an unexpected response (HTTP ${response.statusCode})`);
+      throw new Error(
+        `${context}: ${new URL(url).hostname} returned an unexpected response (HTTP ${response.statusCode}, `
+        + `missing or malformed: ${describeInvalidFields(result.error)}${describeGigyaError(body)})`,
+      );
     }
     return result.data;
   }

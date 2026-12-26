@@ -6,6 +6,7 @@
  * single-flight refresh, and strict parsing of token endpoint responses.
  */
 
+import type { z } from 'zod';
 import type { OAuthProvider, TokenSet } from './daikin-types';
 import type { TransportResponse } from './http-transport';
 import { OAuthErrorSchema, TokenSetSchema } from './daikin-schemas';
@@ -53,6 +54,15 @@ export function parseJsonBody(response: ResponseLike, url: string, context: stri
       + (snippet ? `: ${snippet}` : ' with an empty body'),
     );
   }
+}
+
+/**
+ * The paths of the fields a response failed validation on, e.g.
+ * `access_token, sessionInfo.login_token`. Paths only: the values can be
+ * tokens or personal data.
+ */
+export function describeInvalidFields(error: z.ZodError): string {
+  return [...new Set(error.issues.map((issue) => issue.path.join('.') || '(body)'))].join(', ');
 }
 
 /**
@@ -106,9 +116,8 @@ export function parseTokenResponse(response: ResponseLike, url: string, context:
 
   const result = TokenSetSchema.safeParse(body);
   if (!result.success) {
-    const fields = [...new Set(result.error.issues.map((issue) => issue.path.join('.') || '(body)'))];
     throw new Error(
-      `${context}: ${hostname} returned an invalid token response (missing or malformed: ${fields.join(', ')})`,
+      `${context}: ${hostname} returned an invalid token response (missing or malformed: ${describeInvalidFields(result.error)})`,
     );
   }
   return result.data;

@@ -15,6 +15,8 @@ import * as path from 'node:path';
 const require = createRequire(import.meta.url);
 const NodeModule = require('node:module');
 
+const isPosix = process.platform !== 'win32';
+
 const rootDir = path.resolve(__dirname, '..', '..', '..');
 const serverPath = path.join(rootDir, 'homebridge-ui', 'server.js');
 const distApi = path.join(rootDir, 'dist', 'src', 'api');
@@ -216,9 +218,17 @@ describe('handleHttpsCallback', () => {
     expect(res.writeHead.mock.calls[0][0]).toBe(200);
     const saved = JSON.parse(fs.readFileSync(server.getTokenFilePath(), 'utf8'));
     expect(saved.access_token).toBe('new');
-    if (process.platform !== 'win32') {
-      expect(fs.statSync(server.getTokenFilePath()).mode & 0o777).toBe(0o600);
-    }
+  });
+
+  it.runIf(isPosix)('saves the token file readable by its owner only', async () => {
+    vi.spyOn(DaikinOAuth, 'exchangeCodeStatic').mockResolvedValue({ access_token: 'new', token_type: 'Bearer', expires_at: 4102444800 });
+    const server = createServer();
+    vi.spyOn(server.callbackServer, 'stop').mockResolvedValue({ success: true });
+    server.pendingAuth = pendingAuth();
+
+    await server.handleHttpsCallback({ url: '/?code=abc&state=good-state', headers: {} }, createResponse());
+
+    expect(fs.statSync(server.getTokenFilePath()).mode & 0o777).toBe(0o600);
   });
 });
 
@@ -450,6 +460,22 @@ describe('/devices/list cache', () => {
     await server.handleMobileAuthTest({ email: 'a@b.c', password: 'x' });
     await server.handleListDevices({ mode: 'developer_portal' });
     expect(request).toHaveBeenCalledTimes(4);
+  });
+});
+
+describe('/auth/mobile-test', () => {
+  it('reports a pending registration with what to do about it', async () => {
+    const mobile = require(path.join(distApi, 'daikin-mobile-oauth'));
+    vi.spyOn(mobile.DaikinMobileOAuth.prototype, 'authenticate').mockRejectedValue(new mobile.RegistrationPendingError());
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const result = await createServer().handleMobileAuthTest({ email: 'a@b.c', password: 'x' });
+
+    expect(result.success).toBe(false);
+    expect(result.message).toMatch(
+      /^Login failed \(206001\): .*could not complete it\. Finish the registration in the Daikin Onecta app .*, then try again\.$/,
+    );
   });
 });
 
