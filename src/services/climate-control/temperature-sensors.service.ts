@@ -8,7 +8,7 @@
  * `sensoryData` in the Home app as their own tiles.
  *
  * Each is gated behind its own config option (`showRoomTemperatureSensor`,
- * `showOutdoorTemperatureSensor`) and only added when the device reports that
+ * `showOutdoorTemperatureSensor`) and only added once the device reports that
  * reading.
  */
 
@@ -35,8 +35,6 @@ const SENSORS: readonly SensorDefinition[] = [
 ];
 
 export class TemperatureSensorsService {
-  private readonly services = new Map<SensorDefinition, Service>();
-
   constructor(
     private readonly platform: DaikinCloudPlatform,
     private readonly accessory: PlatformAccessory<DaikinCloudAccessoryContext>,
@@ -44,46 +42,75 @@ export class TemperatureSensorsService {
     private readonly readTemperature: (dataKey: string) => unknown,
   ) {}
 
+  /**
+   * Remove the sensors whose option is off and restore or add the others.
+   *
+   * A sensor whose option is on but whose reading is missing is kept if it is
+   * cached: an Altherma leaves `roomTemperature` out while it is controlled by
+   * leaving water temperature, and removing the service would lose its room and
+   * automations in the Home app.
+   */
   setup(): void {
-    const { Characteristic, Service } = this.platform;
-
     for (const sensor of SENSORS) {
-      const existing = this.accessory.getServiceById(Service.TemperatureSensor, sensor.subtype);
-      const temperature = this.read(sensor);
-
-      if (!this.platform.configManager.isFeatureEnabled(sensor.configKey) || temperature === undefined) {
+      const existing = this.find(sensor);
+      if (!this.platform.configManager.isFeatureEnabled(sensor.configKey)) {
         if (existing) {
           this.platform.log.debug(`[${this.name}] Removing ${sensor.label} sensor`);
           this.accessory.removeService(existing);
         }
-        this.services.delete(sensor);
         continue;
       }
-
-      const sensorName = `${this.name} ${sensor.label}`;
-      this.platform.log.debug(`[${this.name}] Adding ${sensor.label} sensor`);
-      const service = existing || this.accessory.addService(Service.TemperatureSensor, sensorName, sensor.subtype);
-      service.setCharacteristic(Characteristic.Name, sensorName);
-      service.addOptionalCharacteristic(Characteristic.ConfiguredName);
-      service.setCharacteristic(Characteristic.ConfiguredName, sensorName);
-
-      // Widen the range before the first value: an outdoor reading below zero
-      // is outside HomeKit's default 0–100 °C.
-      service.getCharacteristic(Characteristic.CurrentTemperature)
-        .setProps({ minValue: SENSOR_TEMP_MIN, maxValue: SENSOR_TEMP_MAX, minStep: SENSOR_TEMP_STEP })
-        .updateValue(temperature);
-      this.services.set(sensor, service);
+      if (existing) {
+        this.configure(sensor, existing);
+      }
+      this.update(sensor);
     }
   }
 
-  /** Push the current readings; a reading the device stopped reporting keeps its last value. */
+  /**
+   * Push the current readings. A reading the device stopped reporting keeps its
+   * last value, and one it starts reporting gets its sensor then.
+   */
   refresh(): void {
-    for (const [sensor, service] of this.services) {
-      const temperature = this.read(sensor);
-      if (temperature !== undefined) {
-        service.getCharacteristic(this.platform.Characteristic.CurrentTemperature).updateValue(temperature);
+    for (const sensor of SENSORS) {
+      if (this.platform.configManager.isFeatureEnabled(sensor.configKey)) {
+        this.update(sensor);
       }
     }
+  }
+
+  private find(sensor: SensorDefinition): Service | undefined {
+    return this.accessory.getServiceById(this.platform.Service.TemperatureSensor, sensor.subtype);
+  }
+
+  private update(sensor: SensorDefinition): void {
+    const temperature = this.read(sensor);
+    if (temperature === undefined) {
+      return;
+    }
+    const service = this.find(sensor) ?? this.add(sensor);
+    service.getCharacteristic(this.platform.Characteristic.CurrentTemperature).updateValue(temperature);
+  }
+
+  private add(sensor: SensorDefinition): Service {
+    this.platform.log.debug(`[${this.name}] Adding ${sensor.label} sensor`);
+    const service = this.accessory.addService(
+      this.platform.Service.TemperatureSensor, `${this.name} ${sensor.label}`, sensor.subtype);
+    return this.configure(sensor, service);
+  }
+
+  private configure(sensor: SensorDefinition, service: Service): Service {
+    const { Characteristic } = this.platform;
+    const sensorName = `${this.name} ${sensor.label}`;
+    service.setCharacteristic(Characteristic.Name, sensorName);
+    service.addOptionalCharacteristic(Characteristic.ConfiguredName);
+    service.setCharacteristic(Characteristic.ConfiguredName, sensorName);
+
+    // Widen the range before the first value: an outdoor reading below zero
+    // is outside HomeKit's default 0–100 °C.
+    service.getCharacteristic(Characteristic.CurrentTemperature)
+      .setProps({ minValue: SENSOR_TEMP_MIN, maxValue: SENSOR_TEMP_MAX, minStep: SENSOR_TEMP_STEP });
+    return service;
   }
 
   private read(sensor: SensorDefinition): number | undefined {
