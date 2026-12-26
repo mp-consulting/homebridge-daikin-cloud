@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.6] - 2026-12-26
+
+### Fixed
+
+- **Mobile app login**: an account whose Daikin registration is still pending (Gigya code 206001) now signs in. The plugin completes the registration, then starts the login again from the beginning instead of reusing the token of the abandoned attempt. Thanks to @nawak88 (#37).
+- **Mobile app login**: when the registration cannot be completed, the plugin stops and says to finish it in the Daikin Onecta app, instead of repeating the login on every retry. The settings page login test shows the same message.
+- **Mobile app login**: an unexpected answer from Daikin's login service now names the missing or malformed fields and Daikin's error code and message, instead of only "unexpected response (HTTP 200)" (#44).
+- **Mobile app mode**: when Daikin no longer accepts the refresh token, the plugin logs in again with the configured email and password instead of failing every request until Homebridge is restarted. Credentials Daikin rejected are not sent again.
+- **Startup**: when the Daikin cloud is unreachable at boot, device discovery is retried (after one minute, doubling up to five) instead of leaving the plugin without accessories until a restart.
+- **WebSocket**: group characteristic updates are no longer dropped; they trigger a device refresh.
+
+### Notes
+
+- Dependencies: `ws` 8.23.4 and `@homebridge/plugin-ui-utils` 2.3.1, plus development dependency updates. Tests now pass on Windows.
+
 ## [1.8.5] - 2026-10-22
 
 ### Changed
