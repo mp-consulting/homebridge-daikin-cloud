@@ -2,6 +2,7 @@ import type { API, Characteristic, DynamicPlatformPlugin, Logger, PlatformAccess
 
 import { PLATFORM_NAME, PLUGIN_NAME } from './settings';
 import { AccessoryFactory } from './device';
+import { OutdoorTemperatureSensors } from './accessories/outdoor-temperature-sensors';
 
 import { resolve } from 'node:path';
 import { inspect } from 'node:util';
@@ -102,6 +103,8 @@ export class DaikinCloudPlatform implements DynamicPlatformPlugin {
   private rateLimitWriteTimer: NodeJS.Timeout | undefined;
   private lastRateLimitWriteAt = 0;
   private readonly accessoryFactory: AccessoryFactory;
+  /** Outdoor temperature sensors, each its own accessory beside its device's */
+  public readonly outdoorTemperatureSensors: OutdoorTemperatureSensors;
   private readonly authMode: 'developer_portal' | 'mobile_app';
   private readonly deviceListeners = new Map<string, () => void>();
 
@@ -122,6 +125,7 @@ export class DaikinCloudPlatform implements DynamicPlatformPlugin {
     this.storagePath = api.user.storagePath();
     this.updateIntervalDelay = configManager.getUpdateIntervalMs();
     this.accessoryFactory = new AccessoryFactory(this);
+    this.outdoorTemperatureSensors = new OutdoorTemperatureSensors(this);
 
     // Determine authentication mode
     this.authMode = configManager.getAuthMode();
@@ -403,6 +407,10 @@ export class DaikinCloudPlatform implements DynamicPlatformPlugin {
   }
 
   private createDevices(devices: DaikinCloudDevice[]) {
+    // Outdoor temperature accessories are not devices: each is restored by
+    // its device's climate control service. Drop the ones no longer wanted.
+    this.outdoorTemperatureSensors.prune(new Set(devices.map(device => device.getId())));
+
     for (const device of devices) {
       try {
         const deviceId = device.getId();
@@ -418,6 +426,7 @@ export class DaikinCloudPlatform implements DynamicPlatformPlugin {
           if (existingAccessory) {
             this.api.unregisterPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [existingAccessory]);
           }
+          this.outdoorTemperatureSensors.remove(deviceId);
           continue;
         }
 

@@ -4,8 +4,12 @@
  * The HeaterCooler has a single CurrentTemperature, which follows the unit's
  * control mode: on a heat pump controlled by leaving water temperature it shows
  * the water temperature, and no unit shows the outdoor temperature. These
- * optional TemperatureSensor services put the room and outdoor readings of
- * `sensoryData` in the Home app as their own tiles.
+ * optional sensors put the room and outdoor readings of `sensoryData` in the
+ * Home app as their own tiles.
+ *
+ * The room sensor is a TemperatureSensor service of the unit's accessory. The
+ * outdoor sensor is its own accessory (see OutdoorTemperatureSensors), so it
+ * can be put in another room than the indoor unit.
  *
  * Each is gated behind its own config option (`showRoomTemperatureSensor`,
  * `showOutdoorTemperatureSensor`) and only added once the device reports that
@@ -16,10 +20,11 @@ import type { PlatformAccessory, Service } from 'homebridge';
 import type { DaikinCloudAccessoryContext, DaikinCloudPlatform } from '../../platform';
 import type { StandaloneFeatureConfigKey } from '../../config/config-manager';
 
-/** HomeKit's default CurrentTemperature range is 0–100 °C; outdoor readings go below zero. */
-const SENSOR_TEMP_MIN = -50;
-const SENSOR_TEMP_MAX = 100;
-const SENSOR_TEMP_STEP = 0.1;
+import { SENSOR_TEMP_MAX, SENSOR_TEMP_MIN, SENSOR_TEMP_STEP } from '../../accessories/outdoor-temperature-sensors';
+
+const OUTDOOR_DATA_KEY = 'outdoorTemperature';
+/** Subtype of the outdoor sensor service earlier builds added to the unit's accessory. */
+const LEGACY_OUTDOOR_SUBTYPE = 'outdoor_temperature';
 
 interface SensorDefinition {
   configKey: StandaloneFeatureConfigKey;
@@ -31,7 +36,6 @@ interface SensorDefinition {
 
 const SENSORS: readonly SensorDefinition[] = [
   { configKey: 'showRoomTemperatureSensor', dataKey: 'roomTemperature', subtype: 'room_temperature', label: 'Room Temperature' },
-  { configKey: 'showOutdoorTemperatureSensor', dataKey: 'outdoorTemperature', subtype: 'outdoor_temperature', label: 'Outdoor Temperature' },
 ];
 
 export class TemperatureSensorsService {
@@ -51,6 +55,12 @@ export class TemperatureSensorsService {
    * automations in the Home app.
    */
   setup(): void {
+    const legacyOutdoor = this.accessory.getServiceById(this.platform.Service.TemperatureSensor, LEGACY_OUTDOOR_SUBTYPE);
+    if (legacyOutdoor) {
+      this.platform.log.debug(`[${this.name}] Removing Outdoor Temperature sensor service, now its own accessory`);
+      this.accessory.removeService(legacyOutdoor);
+    }
+
     for (const sensor of SENSORS) {
       const existing = this.find(sensor);
       if (!this.platform.configManager.isFeatureEnabled(sensor.configKey)) {
@@ -65,6 +75,7 @@ export class TemperatureSensorsService {
       }
       this.update(sensor);
     }
+    this.updateOutdoor();
   }
 
   /**
@@ -77,6 +88,12 @@ export class TemperatureSensorsService {
         this.update(sensor);
       }
     }
+    this.updateOutdoor();
+  }
+
+  /** The outdoor sensor is an accessory of its own, added, kept and removed by the platform. */
+  private updateOutdoor(): void {
+    this.platform.outdoorTemperatureSensors.update(this.accessory, this.readNumber(OUTDOOR_DATA_KEY));
   }
 
   private find(sensor: SensorDefinition): Service | undefined {
@@ -106,18 +123,19 @@ export class TemperatureSensorsService {
     service.addOptionalCharacteristic(Characteristic.ConfiguredName);
     service.setCharacteristic(Characteristic.ConfiguredName, sensorName);
 
-    // Widen the range before the first value: an outdoor reading below zero
-    // is outside HomeKit's default 0–100 °C.
+    // Widen the range before the first value, as HomeKit's default is 0–100 °C.
     service.getCharacteristic(Characteristic.CurrentTemperature)
       .setProps({ minValue: SENSOR_TEMP_MIN, maxValue: SENSOR_TEMP_MAX, minStep: SENSOR_TEMP_STEP });
     return service;
   }
 
   private read(sensor: SensorDefinition): number | undefined {
-    const value = this.readTemperature(sensor.dataKey);
-    if (typeof value !== 'number' || !isFinite(value)) {
-      return undefined;
-    }
-    return Math.max(SENSOR_TEMP_MIN, Math.min(SENSOR_TEMP_MAX, value));
+    const value = this.readNumber(sensor.dataKey);
+    return value === undefined ? undefined : Math.max(SENSOR_TEMP_MIN, Math.min(SENSOR_TEMP_MAX, value));
+  }
+
+  private readNumber(dataKey: string): number | undefined {
+    const value = this.readTemperature(dataKey);
+    return typeof value === 'number' && isFinite(value) ? value : undefined;
   }
 }

@@ -172,6 +172,68 @@ test('DaikinCloudPlatform registers the accessory when its raw device ID is NOT 
   expect(registerSpy).toHaveBeenCalled();
 });
 
+describe('outdoor temperature accessories', () => {
+  const PLUGIN = ['@mp-consulting/homebridge-daikin-cloud', 'DaikinCloud'] as const;
+
+  /** Start a platform whose Homebridge cache holds the accessory of a device and outdoor temperature accessories. */
+  async function startWithCache(config: Record<string, unknown>, outdoorOf: string[], devices = [airco()]) {
+    mockController(devices);
+    const api = createTestApi();
+    const unregisterSpy = vi.spyOn(api, 'unregisterPlatformAccessories');
+    const registerSpy = vi.spyOn(api, 'registerPlatformAccessories');
+    const platform = createTestPlatform(config, api);
+
+    const indoor = new api.platformAccessory('Airco', api.hap.uuid.generate('MOCK_ID'));
+    const outdoor = outdoorOf.map((deviceId) => {
+      const accessory = new api.platformAccessory(`${deviceId} Outdoor Temperature`, api.hap.uuid.generate(`${deviceId}:outdoor-temperature`));
+      accessory.context.outdoorTemperatureOf = deviceId;
+      return accessory;
+    });
+    [indoor, ...outdoor].forEach(accessory => platform.configureAccessory(accessory));
+
+    api.signalFinished();
+    await vi.advanceTimersByTimeAsync(100);
+    return { platform, indoor, outdoor, registerSpy, unregisterSpy };
+  }
+
+  test('a cached one is kept and is not set up as a device', async () => {
+    const { platform, indoor, outdoor, registerSpy, unregisterSpy } = await startWithCache({ showOutdoorTemperatureSensor: true }, ['MOCK_ID']);
+
+    expect(unregisterSpy).not.toHaveBeenCalled();
+    expect(registerSpy).not.toHaveBeenCalled();
+    expect(AirConditioningAccessory).toHaveBeenCalledTimes(1);
+    expect(AirConditioningAccessory).toHaveBeenCalledWith(platform, indoor);
+    expect(platform.accessories).toEqual([indoor, ...outdoor]);
+    expect(platform.outdoorTemperatureSensors.get('MOCK_ID')).toBe(outdoor[0]);
+  });
+
+  test('all are unregistered once the option is turned off', async () => {
+    const { platform, indoor, outdoor, unregisterSpy } = await startWithCache({}, ['MOCK_ID', 'GONE_ID']);
+
+    expect(unregisterSpy).toHaveBeenCalledTimes(1);
+    expect(unregisterSpy).toHaveBeenCalledWith(...PLUGIN, outdoor);
+    expect(platform.accessories).toEqual([indoor]);
+  });
+
+  test('the one of a device that left the account is unregistered', async () => {
+    const { platform, indoor, outdoor, unregisterSpy } = await startWithCache({ showOutdoorTemperatureSensor: true }, ['MOCK_ID', 'GONE_ID']);
+
+    expect(unregisterSpy).toHaveBeenCalledTimes(1);
+    expect(unregisterSpy).toHaveBeenCalledWith(...PLUGIN, [outdoor[1]]);
+    expect(platform.accessories).toEqual([indoor, outdoor[0]]);
+  });
+
+  test('the one of an excluded device is unregistered with it', async () => {
+    const { platform, indoor, outdoor, unregisterSpy } = await startWithCache(
+      { showOutdoorTemperatureSensor: true, excludedDevicesByDeviceId: ['MOCK_ID'] }, ['MOCK_ID']);
+
+    expect(AirConditioningAccessory).not.toHaveBeenCalled();
+    expect(unregisterSpy).toHaveBeenCalledWith(...PLUGIN, [indoor]);
+    expect(unregisterSpy).toHaveBeenCalledWith(...PLUGIN, outdoor);
+    expect(platform.outdoorTemperatureSensors.get('MOCK_ID')).toBeUndefined();
+  });
+});
+
 test('forceUpdateDevices debounces rapid changes into a single poll fired after the last change', async () => {
   const mockDevice = {
     getId: () => 'MOCK_ID',
