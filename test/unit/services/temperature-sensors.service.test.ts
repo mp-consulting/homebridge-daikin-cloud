@@ -112,4 +112,39 @@ describe('ClimateControlService — temperature sensors', () => {
     expect(sensor(accessory, ROOM)).toBeUndefined();
     expect(sensor(accessory, OUTDOOR)).toBeDefined();
   });
+
+  it('keeps a cached sensor when its reading is missing at startup (altherma on leaving water control)', () => {
+    const accessory = buildAccessory(althermaHeatPump);
+    setSensoryValue(accessory, 'roomTemperature', 21.5);
+    buildService(accessory, { showRoomTemperatureSensor: true });
+    const cached = sensor(accessory, ROOM);
+    expect(cached).toBeDefined();
+
+    // Restart while the unit leaves roomTemperature out of sensoryData
+    setSensoryValue(accessory, 'roomTemperature', undefined);
+    buildService(accessory, { showRoomTemperatureSensor: true });
+    expect(sensor(accessory, ROOM)).toBe(cached);
+    expect(cached!.getCharacteristic(Characteristic.CurrentTemperature).value).toBe(21.5);
+  });
+
+  it('adds the sensor once a reading that was missing at startup appears', () => {
+    const accessory = buildAccessory(althermaHeatPump);
+    setSensoryValue(accessory, 'roomTemperature', undefined);
+    const service = buildService(accessory, { showRoomTemperatureSensor: true });
+    expect(sensor(accessory, ROOM)).toBeUndefined();
+
+    setSensoryValue(accessory, 'roomTemperature', 19);
+    service.refreshValues();
+    const characteristic = sensor(accessory, ROOM)!.getCharacteristic(Characteristic.CurrentTemperature);
+    expect(characteristic.value).toBe(19);
+    expect(characteristic.props.minValue).toBe(-50);
+  });
+
+  it('does not add a sensor on refresh while its option is off', () => {
+    const accessory = buildAccessory(althermaHeatPump);
+    const service = buildService(accessory, {});
+    service.refreshValues();
+    expect(sensor(accessory, ROOM)).toBeUndefined();
+    expect(sensor(accessory, OUTDOOR)).toBeUndefined();
+  });
 });
