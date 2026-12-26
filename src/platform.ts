@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import type { DaikinCloudDevice, RateLimitStatus, RateLimitStatusFile } from './api';
 import { DaikinCloudRepo, DaikinCloudController } from './api';
 import { configureHttpTransport, getHttpTransportMode } from './api/http-transport';
-import { isCredentialsRejected } from './api/daikin-mobile-oauth';
+import { findCredentialsRejected, isCredentialsRejected } from './api/daikin-mobile-oauth';
 import { isInvalidGrant } from './api/token-client';
 import type { PluginConfig } from './config/config-manager';
 import { ConfigManager } from './config/config-manager';
@@ -275,7 +275,8 @@ export class DaikinCloudPlatform implements DynamicPlatformPlugin {
    * - `stop`: retrying cannot help. Developer Portal tokens are created in the
    *   Homebridge UI and the token file is only read at startup; rejected
    *   mobile credentials must not be sent again, as each attempt counts
-   *   towards an account lockout. Both need a restart once fixed.
+   *   towards an account lockout; a registration Daikin keeps pending has to
+   *   be finished in the Onecta app. All need a restart once fixed.
    */
   private async authenticateAtStartup(): Promise<'ready' | 'retry' | 'stop'> {
     const controller = this.controller;
@@ -296,8 +297,9 @@ export class DaikinCloudPlatform implements DynamicPlatformPlugin {
       return 'ready';
     } catch (error) {
       this.log.error(`[Auth] Authentication failed: ${toMessage(error)}`);
-      if (isCredentialsRejected(error)) {
-        this.log.error('[Auth] Daikin rejected the configured email or password. Fix them in the plugin settings, then restart Homebridge.');
+      const rejected = findCredentialsRejected(error);
+      if (rejected) {
+        this.log.error(`[Auth] Daikin refused the login. ${rejected.remedy}, then restart Homebridge.`);
         return 'stop';
       }
       return 'retry';

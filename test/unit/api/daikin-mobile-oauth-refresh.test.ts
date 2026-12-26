@@ -13,7 +13,12 @@ const transport = vi.hoisted(() => ({ httpRequest: vi.fn() }));
 vi.mock('../../../src/api/token-storage', () => storage);
 vi.mock('../../../src/api/http-transport', () => transport);
 
-import { CredentialsRejectedError, DaikinMobileOAuth, isCredentialsRejected } from '../../../src/api/daikin-mobile-oauth';
+import {
+  CredentialsRejectedError,
+  DaikinMobileOAuth,
+  RegistrationPendingError,
+  isCredentialsRejected,
+} from '../../../src/api/daikin-mobile-oauth';
 import { OAuthTokenError } from '../../../src/api/token-client';
 
 const mockConfig = {
@@ -211,8 +216,25 @@ describe('DaikinMobileOAuth token refresh', () => {
       const second = await oauth.getAccessToken().catch((e: Error) => e);
 
       expect(flow).toHaveBeenCalledTimes(1);
-      expect((second as Error).message).toMatch(/Check the email and password.*restart Homebridge/);
+      expect((second as Error).message).toMatch(/Fix the email or password in the plugin settings, then restart Homebridge/);
       expect(isCredentialsRejected(second)).toBe(true);
+    });
+
+    it('stops logging in once Daikin left the registration pending', async () => {
+      transport.httpRequest.mockResolvedValue(invalidGrant());
+      const pending = new RegistrationPendingError();
+      const flow = vi.spyOn(DaikinMobileOAuth.prototype as unknown as { runLoginFlow: () => Promise<TokenSet> }, 'runLoginFlow')
+        .mockRejectedValue(pending);
+      const oauth = new DaikinMobileOAuth(mockConfig);
+
+      await expect(oauth.getAccessToken()).rejects.toBe(pending);
+      const second = await oauth.getAccessToken().catch((e: Error) => e);
+
+      expect(flow).toHaveBeenCalledTimes(1);
+      expect(second).not.toBe(pending);
+      expect(isCredentialsRejected(second)).toBe(true);
+      expect((second as Error).message).toMatch(/Finish the registration in the Daikin Onecta app.*then restart Homebridge/);
+      expect((second as Error).message).not.toMatch(/email or password/);
     });
 
     it('logs in again after a successful authenticate() cleared an earlier rejection', async () => {

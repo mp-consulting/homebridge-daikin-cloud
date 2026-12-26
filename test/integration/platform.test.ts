@@ -10,7 +10,7 @@ import {
   LOW_QUOTA_POLL_INTERVAL_MS,
 } from '../../src/platform';
 import type { DaikinCloudDevice } from '../../src/api';
-import { CredentialsRejectedError } from '../../src/api/daikin-mobile-oauth';
+import { CredentialsRejectedError, RegistrationPendingError } from '../../src/api/daikin-mobile-oauth';
 import { OAuthTokenError } from '../../src/api/token-client';
 import { DaikinCloudController } from '../../src/api';
 import { AirConditioningAccessory, AlthermaAccessory } from '../../src/accessories';
@@ -555,7 +555,26 @@ test('does not retry discovery when the configured credentials are rejected', as
 
   expect(authenticateMobile).toHaveBeenCalledTimes(1);
   expect(getCloudDevices).not.toHaveBeenCalled();
-  expect(error).toHaveBeenCalledWith(expect.stringContaining('rejected the configured email or password'));
+  expect(error).toHaveBeenCalledWith(expect.stringContaining('Fix the email or password in the plugin settings, then restart Homebridge.'));
+  expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('retrying'));
+});
+
+test('does not retry discovery when Daikin keeps the registration pending', async () => {
+  const authenticateMobile = vi.fn().mockRejectedValue(new RegistrationPendingError());
+  const getCloudDevices = vi.fn();
+  mockController([], { isAuthenticated: vi.fn().mockReturnValue(false), authenticateMobile, getCloudDevices });
+  const api = createTestApi();
+  const platform = createTestPlatform({ authMode: 'mobile_app', daikinEmail: 'a@b.c', daikinPassword: 'pw' }, api);
+  const error = vi.spyOn(platform.log, 'error');
+  const warn = vi.spyOn(platform.log, 'warn');
+  api.signalFinished();
+
+  await vi.advanceTimersByTimeAsync(DISCOVERY_RETRY_MAX_DELAY_MS * 2);
+
+  expect(authenticateMobile).toHaveBeenCalledTimes(1);
+  expect(getCloudDevices).not.toHaveBeenCalled();
+  expect(error).toHaveBeenCalledWith(expect.stringMatching(/Finish the registration in the Daikin Onecta app.*then restart Homebridge\./));
+  expect(error).not.toHaveBeenCalledWith(expect.stringContaining('email or password'));
   expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('retrying'));
 });
 

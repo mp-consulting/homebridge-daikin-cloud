@@ -985,9 +985,11 @@ function createDaikinCloudUiServer(HomebridgePluginUiServer) {
         };
       } catch (error) {
         console.error('[DaikinCloud] Mobile auth test failed:', error.message);
+        // CredentialsRejectedError says what to do about it
+        const remedy = error.remedy ? `. ${error.remedy}, then try again.` : '';
         return {
           success: false,
-          message: error.message || 'Authentication failed',
+          message: (error.message || 'Authentication failed') + remedy,
         };
       }
     }
