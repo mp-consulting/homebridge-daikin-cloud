@@ -168,6 +168,20 @@
         "default": false,
         "description": "Expose fan speed and oscillation as a standalone Fan tile (in addition to the air conditioner). The fan slider and oscillation stay visible even when the accessory is grouped into a single tile in the Home app."
       },
+      "showRoomTemperatureSensor": {
+        "title": "Show Room Temperature Sensor",
+        "type": "boolean",
+        "required": false,
+        "default": false,
+        "description": "Expose the room temperature as a separate temperature sensor tile (only if your device reports it). Useful for heat pumps controlled by leaving water temperature, whose main tile shows the water temperature."
+      },
+      "showOutdoorTemperatureSensor": {
+        "title": "Show Outdoor Temperature Sensor",
+        "type": "boolean",
+        "required": false,
+        "default": false,
+        "description": "Expose the outdoor temperature measured by the outdoor unit as a separate temperature sensor tile (only if your device reports it)."
+      },
       "showHolidayMode": {
         "title": "Show Holiday Mode Switch",
         "type": "boolean",
@@ -292,6 +306,8 @@
         "showFanOnlyMode",
         "showOscillationSwitch",
         "showSeparateFanControl",
+        "showRoomTemperatureSensor",
+        "showOutdoorTemperatureSensor",
         "showHolidayMode",
         "showFirmwareUpdateSwitch"
       ]
