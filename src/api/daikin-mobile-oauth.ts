@@ -144,7 +144,7 @@ export class DaikinMobileOAuth extends TokenClient {
     }
   }
 
-  private async runLoginFlow(restartedAfterRegistration = false): Promise<TokenSet> {
+  private async runLoginFlow(allowRegistration = true): Promise<TokenSet> {
     const pkce = this.generatePKCE();
 
     // Step 1: Get OIDC context
@@ -156,10 +156,10 @@ export class DaikinMobileOAuth extends TokenClient {
     // Step 3: Login with Gigya
     // A null token means a pending registration was just completed: the
     // current OIDC context is stale, so restart once with a fresh transaction.
-    const loginToken = await this.gigyaLogin(!restartedAfterRegistration);
+    const loginToken = await this.gigyaLogin(allowRegistration);
     if (loginToken === null) {
       this.onLog?.('Pending registration completed; restarting authentication with a fresh OAuth transaction...');
-      return this.runLoginFlow(true);
+      return this.runLoginFlow(false);
     }
 
     // Step 4: Exchange for authorization code
@@ -192,11 +192,15 @@ export class DaikinMobileOAuth extends TokenClient {
     };
   }
 
-  private extractLoginToken(result: GigyaLoginResult, context: string): string {
+  private assertGigyaSuccess(result: GigyaLoginResult, context: string): void {
     if (result.errorCode !== 0) {
       throw new Error(context + ' (' + result.errorCode + '): '
         + (result.errorMessage || result.errorDetails));
     }
+  }
+
+  private extractLoginToken(result: GigyaLoginResult, context: string): string {
+    this.assertGigyaSuccess(result, context);
 
     if (!result.sessionInfo?.login_token) {
       throw new Error('No login_token in ' + context + ' response');
@@ -299,7 +303,7 @@ export class DaikinMobileOAuth extends TokenClient {
     });
   }
 
-  private async gigyaLogin(allowRegistration = true): Promise<string | null> {
+  private async gigyaLogin(allowRegistration: boolean): Promise<string | null> {
     const params = new URLSearchParams({
       ...this.gigyaSdkParams,
       loginID: this.config.email,
@@ -396,10 +400,7 @@ export class DaikinMobileOAuth extends TokenClient {
     );
     // Any login_token returned here belongs to the stale OAuth transaction and
     // is not used: the caller restarts the flow, so only success matters.
-    if (result.errorCode !== 0) {
-      throw new Error('Registration completion failed (' + result.errorCode + '): '
-        + (result.errorMessage || result.errorDetails));
-    }
+    this.assertGigyaSuccess(result, 'Registration completion failed');
 
     this.onLog?.('Pending registration completed successfully.');
   }
