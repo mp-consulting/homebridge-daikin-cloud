@@ -202,6 +202,13 @@
         "default": false,
         "description": "Expose the outdoor temperature measured by the outdoor unit as a separate temperature sensor accessory, which you can put in its own room (only if your device reports it)."
       },
+      "showComfortAirflowSwitch": {
+        "title": "Show Comfort Airflow Switch",
+        "type": "boolean",
+        "required": false,
+        "default": false,
+        "description": "Expose Comfort airflow as a HomeKit switch: the air is directed away from people, down when heating and up when cooling (only if supported by your device)."
+      },
       "showHolidayMode": {
         "title": "Show Holiday Mode Switch",
         "type": "boolean",
@@ -331,6 +338,7 @@
         "showSeparateFanControl",
         "showRoomTemperatureSensor",
         "showOutdoorTemperatureSensor",
+        "showComfortAirflowSwitch",
         "showHolidayMode",
         "showFirmwareUpdateSwitch"
       ]

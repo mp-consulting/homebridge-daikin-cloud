@@ -15,6 +15,7 @@ Individual feature implementations for optional Daikin device capabilities.
 | `swing-axis.feature.ts` | Vertical / Horizontal swing | Swing one axis without the other |
 | `dry-operation-mode.feature.ts` | Dry Operation | Enable dry mode via switch |
 | `fan-only-operation-mode.feature.ts` | Fan Only | Enable fan-only mode via switch |
+| `comfort-airflow.feature.ts` | Comfort airflow | Direct the air away from people |
 
 ## Implementation Pattern
 

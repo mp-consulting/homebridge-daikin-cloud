@@ -884,7 +884,7 @@ const Settings = {
   STANDALONE_KEYS: [
     'showVerticalSwingSwitch', 'showHorizontalSwingSwitch',
     'showSeparateFanControl', 'showRoomTemperatureSensor', 'showOutdoorTemperatureSensor',
-    'showFirmwareUpdateSwitch',
+    'showComfortAirflowSwitch', 'showFirmwareUpdateSwitch',
   ],
 
   async load() {

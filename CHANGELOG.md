@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Outdoor temperature sensor as its own accessory**: the outdoor sensor is a separate accessory named "<device name> Outdoor Temperature", so it can be put in another room than the indoor unit. The room sensor stays part of the indoor unit. There is one outdoor accessory per device that reports the reading: Daikin does not say which indoor units share an outdoor unit, so a multi-split system gets one per indoor unit.
 - **Intelligent Eye switch** (`showIntelligentEyeMode`): turns the unit's Intelligent Eye function on or off, for units that report it. Follows `showExtraFeatures`. It does not report motion to HomeKit (#9).
 - **Separate swing switches** (`showVerticalSwingSwitch`, `showHorizontalSwingSwitch`): up-down and left-right swing can each have their own switch, for units that support them. Both are off by default and do not follow `showExtraFeatures`. The Oscillation switch and the built-in swing toggle still change both (#42).
+- **Comfort airflow switch** (`showComfortAirflowSwitch`): directs the air away from people, for units that offer it. Off by default and does not follow `showExtraFeatures`. Comfort airflow is a setting of the up-down flap, so it replaces the up-down swing while it is on.
 
 ## [1.8.6] - 2026-12-26
 

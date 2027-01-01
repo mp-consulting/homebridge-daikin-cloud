@@ -50,6 +50,7 @@ export const FEATURE_CONFIG_KEYS = {
     'showHorizontalSwingSwitch',
     'showRoomTemperatureSensor',
     'showOutdoorTemperatureSensor',
+    'showComfortAirflowSwitch',
     'showFirmwareUpdateSwitch',
   ],
 } as const;

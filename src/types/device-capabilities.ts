@@ -24,6 +24,7 @@ export interface DeviceCapabilities {
     hasAutoFanMode: boolean;
     hasSwingModeVertical: boolean;
     hasSwingModeHorizontal: boolean;
+    hasComfortAirflow: boolean;
     hasFanControl: boolean;
     hasHolidayMode: boolean;
 
