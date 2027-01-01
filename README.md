@@ -29,6 +29,7 @@ A [Homebridge](https://homebridge.io) plugin that integrates Daikin air conditio
   - Fan only mode (`showFanOnlyMode`)
   - Holiday (away) mode (`showHolidayMode`)
 - **Separate Fan Tile** (`showSeparateFanControl`): Expose fan speed and oscillation as a standalone Fan tile, so both stay visible even when the accessory is grouped into a single tile in the Home app
+- **Comfort Airflow Switch** (`showComfortAirflowSwitch`): Direct the air away from people, down when heating and up when cooling. It replaces the up-down swing while it is on
 - **Temperature Sensors** (`showRoomTemperatureSensor`, `showOutdoorTemperatureSensor`): Expose the room and outdoor temperatures the unit reports as their own temperature sensor tiles. Useful for Altherma heat pumps, whose main tile shows the leaving water temperature. The room sensor belongs to the indoor unit's accessory; the outdoor sensor is a separate accessory ("<device name> Outdoor Temperature") that you can put in any room. A multi-split system gets one outdoor sensor per indoor unit, as Daikin does not report which units share an outdoor unit
 - **Assistant (optional)**: Explains connection, login and offline-unit problems in the settings UI and suggests config changes, using the AI provider you set up in Homebridge AI Kit
 - **Firmware Updates** (`showFirmwareUpdateSwitch`): Manage gateway firmware updates from HomeKit instead of the Onecta app. The plugin logs when Daikin stages an update for your unit and exposes a "Firmware Update" switch — turn it on to install; it stays on while the update runs and the plugin logs the outcome. Not part of `showExtraFeatures`: it must be enabled explicitly, so an "all switches on" scene can never trigger an install. The unit is unavailable (and rejects commands) while it updates. The current firmware version is also shown in each accessory's HomeKit details.
@@ -162,6 +163,7 @@ Add the platform to your Homebridge `config.json`:
 | `showSeparateFanControl` | boolean | `false` | Expose fan speed and oscillation as a standalone Fan tile (stays visible when the accessory is grouped into a single tile) |
 | `showRoomTemperatureSensor` | boolean | `false` | Expose the room temperature as a separate temperature sensor tile (only if the device reports it) |
 | `showOutdoorTemperatureSensor` | boolean | `false` | Expose the outdoor temperature as a separate temperature sensor accessory, which can be put in its own room (only if the device reports it) |
+| `showComfortAirflowSwitch` | boolean | `false` | Show a Comfort airflow switch (only if the device offers it; not available in fan-only mode) |
 | `showFirmwareUpdateSwitch` | boolean | `false` | Show a Firmware Update switch that installs staged gateway firmware updates (never enabled implicitly by `showExtraFeatures`) |
 
 All feature switches only appear if the device supports the feature.

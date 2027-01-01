@@ -13,6 +13,7 @@ Individual feature implementations for optional Daikin device capabilities.
 | `indoor-silent-mode.feature.ts` | Indoor Silent | Reduce indoor unit noise (fan speed) |
 | `dry-operation-mode.feature.ts` | Dry Operation | Enable dry mode via switch |
 | `fan-only-operation-mode.feature.ts` | Fan Only | Enable fan-only mode via switch |
+| `comfort-airflow.feature.ts` | Comfort airflow | Direct the air away from people |
 
 ## Implementation Pattern
 

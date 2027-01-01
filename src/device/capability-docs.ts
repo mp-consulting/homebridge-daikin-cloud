@@ -37,6 +37,9 @@ export function getCapabilitySummary(capabilities: DeviceCapabilities): string {
   if (capabilities.hasSwingModeVertical || capabilities.hasSwingModeHorizontal) {
     features.push('swing');
   }
+  if (capabilities.hasComfortAirflow) {
+    features.push('comfort-airflow');
+  }
   if (capabilities.hasDryOperationMode) {
     features.push('dry-mode');
   }

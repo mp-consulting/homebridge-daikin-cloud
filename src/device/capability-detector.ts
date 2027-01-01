@@ -13,6 +13,7 @@ import type {
   DeviceTemperatureCapabilities } from '../types';
 import {
   DaikinOperationModes,
+  DaikinFanDirectionVerticalModes,
   DaikinFanSpeedModes,
 } from '../types';
 
@@ -82,6 +83,7 @@ export class DeviceCapabilityDetector {
       hasAutoFanMode: this.detectAutoFanMode(),
       hasSwingModeVertical: this.hasSwingMode('vertical'),
       hasSwingModeHorizontal: this.hasSwingMode('horizontal'),
+      hasComfortAirflow: this.detectComfortAirflow(supportedModes),
       hasFanControl: this.detectFanControl(),
       hasHolidayMode: this.detectHolidayMode(),
 
@@ -121,6 +123,13 @@ export class DeviceCapabilityDetector {
 
   private hasSwingMode(direction: FanAxis): boolean {
     return this.hasValue('fanControl', DataPaths.fanDirection(this.getCurrentOperationMode(), direction));
+  }
+
+  /** Checked in every operation mode: fan only does not offer it on units that do in the other modes. */
+  private detectComfortAirflow(operationModes: DaikinOperationModes[]): boolean {
+    return operationModes.some(mode => this.device.getData(
+      this.managementPointId, 'fanControl', DataPaths.fanDirection(mode, 'vertical'),
+    ).values?.includes(DaikinFanDirectionVerticalModes.WIND_NICE));
   }
 
   private fanSpeedModes(): string[] {

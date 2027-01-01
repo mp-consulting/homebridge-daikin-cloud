@@ -46,6 +46,7 @@ export const FEATURE_CONFIG_KEYS = {
     'showSeparateFanControl',
     'showRoomTemperatureSensor',
     'showOutdoorTemperatureSensor',
+    'showComfortAirflowSwitch',
     'showFirmwareUpdateSwitch',
   ],
 } as const;
