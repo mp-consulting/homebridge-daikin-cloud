@@ -18,11 +18,13 @@ export interface DeviceCapabilities {
     hasPowerfulMode: boolean;
     hasEconoMode: boolean;
     hasStreamerMode: boolean;
+    hasIntelligentEyeMode: boolean;
     hasOutdoorSilentMode: boolean;
     hasIndoorSilentMode: boolean;
     hasAutoFanMode: boolean;
     hasSwingModeVertical: boolean;
     hasSwingModeHorizontal: boolean;
+    hasComfortAirflow: boolean;
     hasFanControl: boolean;
     hasHolidayMode: boolean;
 

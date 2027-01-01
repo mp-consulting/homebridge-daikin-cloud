@@ -27,6 +27,12 @@ export enum DaikinFanDirectionHorizontalModes {
     SWING = 'swing',
 }
 
+export enum DaikinFanDirectionVerticalModes {
+    STOP = 'stop',
+    SWING = 'swing',
+    WIND_NICE = 'windNice',
+}
+
 export enum DaikinPowerfulModes {
     ON = 'on',
     OFF = 'off',
@@ -38,6 +44,11 @@ export enum DaikinEconoModes {
 }
 
 export enum DaikinStreamerModes {
+    ON = 'on',
+    OFF = 'off',
+}
+
+export enum DaikinIntelligentEyeModes {
     ON = 'on',
     OFF = 'off',
 }

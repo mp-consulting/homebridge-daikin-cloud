@@ -150,7 +150,7 @@ describe.each(ALTHERMAS)('DeviceCapabilityDetector — %s', (_name, fixture, cli
 describe('getCapabilitySummary', () => {
   it('summarises a full-featured unit', () => {
     expect(getCapabilitySummary(detect(dx4Airco, 'climateControl').getCapabilities())).toBe(
-      'powerful, econo, streamer, outdoor-silent, indoor-silent, auto-fan, fan-speed, swing, dry-mode, fan-only, holiday',
+      'powerful, econo, streamer, outdoor-silent, indoor-silent, auto-fan, fan-speed, swing, comfort-airflow, dry-mode, fan-only, holiday',
     );
   });
 
