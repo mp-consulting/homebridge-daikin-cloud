@@ -5,6 +5,7 @@ export * from './outdoor-silent-mode.feature';
 export * from './indoor-silent-mode.feature';
 export * from './auto-fan-mode.feature';
 export * from './oscillation-mode.feature';
+export * from './swing-axis.feature';
 export * from './dry-operation-mode.feature';
 export * from './fan-only-operation-mode.feature';
 export * from './holiday-mode.feature';

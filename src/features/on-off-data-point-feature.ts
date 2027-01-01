@@ -9,7 +9,7 @@
 import type { CharacteristicValue } from 'homebridge';
 import { BaseFeature } from './base-feature';
 import type { DeviceCapabilities } from '../types';
-import type { ExtraFeatureConfigKey } from '../config/config-manager';
+import type { FeatureConfigKey } from '../config/config-manager';
 import { DaikinOperationModes } from '../types';
 
 type BooleanCapability = {
@@ -22,7 +22,7 @@ export interface OnOffDataPointSpec {
   /** Un-namespaced switch subtype. */
   subtype: string;
   /** Per-feature config toggle, e.g. 'showPowerfulMode'. */
-  configKey: ExtraFeatureConfigKey;
+  configKey: FeatureConfigKey;
   /** Data point name, e.g. 'powerfulMode'. */
   dataPoint: string;
   /** Optional path inside the data point, built from the current operation mode. */
@@ -44,7 +44,7 @@ export abstract class OnOffDataPointFeature extends BaseFeature {
     return this.spec.subtype;
   }
 
-  get configKey(): ExtraFeatureConfigKey {
+  get configKey(): FeatureConfigKey {
     return this.spec.configKey;
   }
 

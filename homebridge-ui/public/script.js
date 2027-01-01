@@ -881,6 +881,7 @@ const Settings = {
 
   // Standalone toggles that default to off (never enabled implicitly by the legacy flag).
   STANDALONE_KEYS: [
+    'showVerticalSwingSwitch', 'showHorizontalSwingSwitch',
     'showSeparateFanControl', 'showRoomTemperatureSensor', 'showOutdoorTemperatureSensor',
     'showFirmwareUpdateSwitch',
   ],
