@@ -29,6 +29,7 @@ A [Homebridge](https://homebridge.io) plugin that integrates Daikin air conditio
   - Dry mode (`showDryMode`)
   - Fan only mode (`showFanOnlyMode`)
   - Holiday (away) mode (`showHolidayMode`)
+- **Separate Swing Switches** (`showVerticalSwingSwitch`, `showHorizontalSwingSwitch`): Control up-down and left-right swing separately; the built-in swing toggle and the Oscillation switch always change both
 - **Separate Fan Tile** (`showSeparateFanControl`): Expose fan speed and oscillation as a standalone Fan tile, so both stay visible even when the accessory is grouped into a single tile in the Home app
 - **Temperature Sensors** (`showRoomTemperatureSensor`, `showOutdoorTemperatureSensor`): Expose the room and outdoor temperatures the unit reports as their own temperature sensor tiles. Useful for Altherma heat pumps, whose main tile shows the leaving water temperature. The room sensor belongs to the indoor unit's accessory; the outdoor sensor is a separate accessory ("<device name> Outdoor Temperature") that you can put in any room. A multi-split system gets one outdoor sensor per indoor unit, as Daikin does not report which units share an outdoor unit
 - **Assistant (optional)**: Explains connection, login and offline-unit problems in the settings UI and suggests config changes, using the AI provider you set up in Homebridge AI Kit
@@ -161,6 +162,8 @@ Add the platform to your Homebridge `config.json`:
 | `showDryMode` | boolean | follows `showExtraFeatures` | Show Dry mode switch |
 | `showFanOnlyMode` | boolean | follows `showExtraFeatures` | Show Fan Only mode switch |
 | `showHolidayMode` | boolean | follows `showExtraFeatures` | Show Holiday (away) mode switch: on puts the unit into holiday mode, off resumes normal operation |
+| `showVerticalSwingSwitch` | boolean | `false` | Show a switch for up-down swing only |
+| `showHorizontalSwingSwitch` | boolean | `false` | Show a switch for left-right swing only |
 | `showSeparateFanControl` | boolean | `false` | Expose fan speed and oscillation as a standalone Fan tile (stays visible when the accessory is grouped into a single tile) |
 | `showRoomTemperatureSensor` | boolean | `false` | Expose the room temperature as a separate temperature sensor tile (only if the device reports it) |
 | `showOutdoorTemperatureSensor` | boolean | `false` | Expose the outdoor temperature as a separate temperature sensor accessory, which can be put in its own room (only if the device reports it) |

@@ -12,6 +12,7 @@ Individual feature implementations for optional Daikin device capabilities.
 | `intelligent-eye-mode.feature.ts` | Intelligent Eye | Motion sensor function on/off |
 | `outdoor-silent-mode.feature.ts` | Outdoor Silent | Reduce outdoor unit noise |
 | `indoor-silent-mode.feature.ts` | Indoor Silent | Reduce indoor unit noise (fan speed) |
+| `swing-axis.feature.ts` | Vertical / Horizontal swing | Swing one axis without the other |
 | `dry-operation-mode.feature.ts` | Dry Operation | Enable dry mode via switch |
 | `fan-only-operation-mode.feature.ts` | Fan Only | Enable fan-only mode via switch |
 
