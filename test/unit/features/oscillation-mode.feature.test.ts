@@ -120,4 +120,40 @@ describe('OscillationModeFeature — get/set', () => {
       '/operationModes/heating/fanDirection/horizontal/currentMode', 'swing',
     );
   });
+
+  describe('with Comfort airflow (windNice) on the vertical axis', () => {
+    const VERTICAL = '/operationModes/heating/fanDirection/vertical/currentMode';
+
+    const comfortAirflow = (horizontal: 'swing' | 'stop') => {
+      const fixture = JSON.parse(JSON.stringify(dx4Airco));
+      const heating = fixture.managementPoints[1].fanControl.value.operationModes.heating.fanDirection;
+      heating.vertical.currentMode.value = 'windNice';
+      heating.horizontal.currentMode.value = horizontal;
+      const built = buildFeature(fixture, true);
+      built.setDataMock.mockClear();
+      return built;
+    };
+
+    it('reports OFF, even when the horizontal axis swings', async () => {
+      await expect(comfortAirflow('swing').feature.handleGet()).resolves.toBe(false);
+    });
+
+    it('leaves Comfort airflow running when turned off', async () => {
+      const { feature, setDataMock } = comfortAirflow('swing');
+
+      await feature.handleSet(false);
+
+      expect(setDataMock.mock.calls).toEqual([
+        ['climateControl', 'fanControl', '/operationModes/heating/fanDirection/horizontal/currentMode', 'stop'],
+      ]);
+    });
+
+    it('replaces Comfort airflow with swing when turned on', async () => {
+      const { feature, setDataMock } = comfortAirflow('swing');
+
+      await feature.handleSet(true);
+
+      expect(setDataMock.mock.calls).toEqual([['climateControl', 'fanControl', VERTICAL, 'swing']]);
+    });
+  });
 });

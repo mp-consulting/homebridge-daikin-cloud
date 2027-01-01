@@ -22,7 +22,7 @@
         <div class="mp-header mb-3">
             <i class="bi bi-wind" style="color:#007DBB;"></i>
             <div class="mp-header-text">
-                <div class="mp-header-title">Daikin Cloud</div>
+                <h1 class="mp-header-title">Daikin Cloud</h1>
                 <div class="mp-header-subtitle">Onecta integration for HomeKit</div>
             </div>
             <div class="header-status ms-auto d-flex align-items-center gap-2">
@@ -66,7 +66,7 @@
             <!-- Devices Tab -->
             <div class="tab-pane active" id="tab-devices">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="mb-0">Discovered Devices</h5>
+                    <h2 class="h5 mb-0">Discovered Devices</h2>
                     <button class="btn btn-sm btn-outline-secondary" onclick="refreshDevices()" id="btn-refresh-devices">
                         Refresh
                     </button>
@@ -89,7 +89,7 @@
             <!-- Settings Tab -->
             <div class="tab-pane" id="tab-settings">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="mb-0">Plugin Settings</h5>
+                    <h2 class="h5 mb-0">Plugin Settings</h2>
                     <span id="settings-status" class="badge d-none"></span>
                 </div>
 
@@ -118,164 +118,164 @@
                             <div class="list-group list-group-flush">
                                 <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
                                     <div>
-                                        <div class="fw-medium">Powerful Mode</div>
-                                        <small class="text-muted">Boost heating/cooling performance</small>
+                                        <label class="fw-medium d-block" for="showPowerfulMode">Powerful Mode</label>
+                                        <small class="text-muted" id="showPowerfulMode-help">Boost heating/cooling performance</small>
                                     </div>
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="showPowerfulMode">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="showPowerfulMode" aria-describedby="showPowerfulMode-help">
                                     </div>
                                 </div>
                                 <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
                                     <div>
-                                        <div class="fw-medium">Econo Mode</div>
-                                        <small class="text-muted">Energy-saving operation</small>
+                                        <label class="fw-medium d-block" for="showEconoMode">Econo Mode</label>
+                                        <small class="text-muted" id="showEconoMode-help">Energy-saving operation</small>
                                     </div>
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="showEconoMode">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="showEconoMode" aria-describedby="showEconoMode-help">
                                     </div>
                                 </div>
                                 <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
                                     <div>
-                                        <div class="fw-medium">Streamer Mode</div>
-                                        <small class="text-muted">Air purification</small>
+                                        <label class="fw-medium d-block" for="showStreamerMode">Streamer Mode</label>
+                                        <small class="text-muted" id="showStreamerMode-help">Air purification</small>
                                     </div>
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="showStreamerMode">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="showStreamerMode" aria-describedby="showStreamerMode-help">
                                     </div>
                                 </div>
                                 <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
                                     <div>
-                                        <div class="fw-medium">Intelligent Eye</div>
-                                        <small class="text-muted">Motion sensor function of the unit (on/off, no motion events)</small>
+                                        <label class="fw-medium d-block" for="showIntelligentEyeMode">Intelligent Eye</label>
+                                        <small class="text-muted" id="showIntelligentEyeMode-help">Turn the unit's motion sensor on or off (no motion events in HomeKit)</small>
                                     </div>
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="showIntelligentEyeMode">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="showIntelligentEyeMode" aria-describedby="showIntelligentEyeMode-help">
                                     </div>
                                 </div>
                                 <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
                                     <div>
-                                        <div class="fw-medium">Outdoor Silent Mode</div>
-                                        <small class="text-muted">Reduce outdoor unit noise</small>
+                                        <label class="fw-medium d-block" for="showOutdoorSilentMode">Outdoor Silent Mode</label>
+                                        <small class="text-muted" id="showOutdoorSilentMode-help">Reduce outdoor unit noise</small>
                                     </div>
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="showOutdoorSilentMode">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="showOutdoorSilentMode" aria-describedby="showOutdoorSilentMode-help">
                                     </div>
                                 </div>
                                 <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
                                     <div>
-                                        <div class="fw-medium">Indoor Silent Mode</div>
-                                        <small class="text-muted">Quiet fan operation</small>
+                                        <label class="fw-medium d-block" for="showIndoorSilentMode">Indoor Silent Mode</label>
+                                        <small class="text-muted" id="showIndoorSilentMode-help">Quiet fan operation</small>
                                     </div>
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="showIndoorSilentMode">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="showIndoorSilentMode" aria-describedby="showIndoorSilentMode-help">
                                     </div>
                                 </div>
                                 <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
                                     <div>
-                                        <div class="fw-medium">Auto Fan Mode</div>
-                                        <small class="text-muted">Automatic fan speed (switch)</small>
+                                        <label class="fw-medium d-block" for="showAutoFanMode">Auto Fan Mode</label>
+                                        <small class="text-muted" id="showAutoFanMode-help">Automatic fan speed (switch)</small>
                                     </div>
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="showAutoFanMode">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="showAutoFanMode" aria-describedby="showAutoFanMode-help">
                                     </div>
                                 </div>
                                 <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
                                     <div>
-                                        <div class="fw-medium">Comfort Airflow Switch</div>
-                                        <small class="text-muted">Directs the air away from people: down when heating, up when cooling</small>
+                                        <label class="fw-medium d-block" for="showComfortAirflowSwitch">Comfort Airflow Switch</label>
+                                        <small class="text-muted" id="showComfortAirflowSwitch-help">Directs the air away from people: down when heating, up when cooling</small>
                                     </div>
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="showComfortAirflowSwitch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="showComfortAirflowSwitch" aria-describedby="showComfortAirflowSwitch-help">
                                     </div>
                                 </div>
                                 <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
                                     <div>
-                                        <div class="fw-medium">Oscillation Switch</div>
-                                        <small class="text-muted">Swing as a separate switch (stays visible when grouped into a single tile)</small>
+                                        <label class="fw-medium d-block" for="showOscillationSwitch">Oscillation Switch</label>
+                                        <small class="text-muted" id="showOscillationSwitch-help">Swing as a separate switch (stays visible when grouped into a single tile)</small>
                                     </div>
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="showOscillationSwitch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="showOscillationSwitch" aria-describedby="showOscillationSwitch-help">
                                     </div>
                                 </div>
                                 <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
                                     <div>
-                                        <div class="fw-medium">Vertical Swing Switch</div>
-                                        <small class="text-muted">Up-down swing on its own</small>
+                                        <label class="fw-medium d-block" for="showVerticalSwingSwitch">Vertical Swing Switch</label>
+                                        <small class="text-muted" id="showVerticalSwingSwitch-help">Up-down swing on its own</small>
                                     </div>
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="showVerticalSwingSwitch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="showVerticalSwingSwitch" aria-describedby="showVerticalSwingSwitch-help">
                                     </div>
                                 </div>
                                 <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
                                     <div>
-                                        <div class="fw-medium">Horizontal Swing Switch</div>
-                                        <small class="text-muted">Left-right swing on its own</small>
+                                        <label class="fw-medium d-block" for="showHorizontalSwingSwitch">Horizontal Swing Switch</label>
+                                        <small class="text-muted" id="showHorizontalSwingSwitch-help">Left-right swing on its own</small>
                                     </div>
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="showHorizontalSwingSwitch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="showHorizontalSwingSwitch" aria-describedby="showHorizontalSwingSwitch-help">
                                     </div>
                                 </div>
                                 <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
                                     <div>
-                                        <div class="fw-medium">Separate Fan Tile</div>
-                                        <small class="text-muted">Fan speed + oscillation as a standalone Fan tile (stays visible when grouped into a single tile)</small>
+                                        <label class="fw-medium d-block" for="showSeparateFanControl">Separate Fan Tile</label>
+                                        <small class="text-muted" id="showSeparateFanControl-help">Fan speed + oscillation as a standalone Fan tile (stays visible when grouped into a single tile)</small>
                                     </div>
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="showSeparateFanControl">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="showSeparateFanControl" aria-describedby="showSeparateFanControl-help">
                                     </div>
                                 </div>
                                 <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
                                     <div>
-                                        <div class="fw-medium">Room Temperature Sensor</div>
-                                        <small class="text-muted">Room temperature as its own tile (when the unit reports it)</small>
+                                        <label class="fw-medium d-block" for="showRoomTemperatureSensor">Room Temperature Sensor</label>
+                                        <small class="text-muted" id="showRoomTemperatureSensor-help">Room temperature as its own tile (when the unit reports it)</small>
                                     </div>
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="showRoomTemperatureSensor">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="showRoomTemperatureSensor" aria-describedby="showRoomTemperatureSensor-help">
                                     </div>
                                 </div>
                                 <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
                                     <div>
-                                        <div class="fw-medium">Outdoor Temperature Sensor</div>
-                                        <small class="text-muted">Outdoor temperature as its own accessory, for any room (when the unit reports it)</small>
+                                        <label class="fw-medium d-block" for="showOutdoorTemperatureSensor">Outdoor Temperature Sensor</label>
+                                        <small class="text-muted" id="showOutdoorTemperatureSensor-help">Outdoor temperature as its own accessory, for any room (when the unit reports it)</small>
                                     </div>
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="showOutdoorTemperatureSensor">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="showOutdoorTemperatureSensor" aria-describedby="showOutdoorTemperatureSensor-help">
                                     </div>
                                 </div>
                                 <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
                                     <div>
-                                        <div class="fw-medium">Dry Mode</div>
-                                        <small class="text-muted">Dehumidification</small>
+                                        <label class="fw-medium d-block" for="showDryMode">Dry Mode</label>
+                                        <small class="text-muted" id="showDryMode-help">Dehumidification</small>
                                     </div>
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="showDryMode">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="showDryMode" aria-describedby="showDryMode-help">
                                     </div>
                                 </div>
                                 <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
                                     <div>
-                                        <div class="fw-medium">Fan Only Mode</div>
-                                        <small class="text-muted">Fan without heating/cooling</small>
+                                        <label class="fw-medium d-block" for="showFanOnlyMode">Fan Only Mode</label>
+                                        <small class="text-muted" id="showFanOnlyMode-help">Fan without heating/cooling</small>
                                     </div>
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="showFanOnlyMode">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="showFanOnlyMode" aria-describedby="showFanOnlyMode-help">
                                     </div>
                                 </div>
                                 <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
                                     <div>
-                                        <div class="fw-medium">Holiday Mode</div>
-                                        <small class="text-muted">Holiday / away mode as a switch</small>
+                                        <label class="fw-medium d-block" for="showHolidayMode">Holiday Mode</label>
+                                        <small class="text-muted" id="showHolidayMode-help">Holiday / away mode as a switch</small>
                                     </div>
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="showHolidayMode">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="showHolidayMode" aria-describedby="showHolidayMode-help">
                                     </div>
                                 </div>
                                 <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
                                     <div>
-                                        <div class="fw-medium">Firmware Update</div>
-                                        <small class="text-muted">Install staged gateway firmware updates from HomeKit. Never enabled implicitly &mdash; the unit is unavailable while it updates</small>
+                                        <label class="fw-medium d-block" for="showFirmwareUpdateSwitch">Firmware Update</label>
+                                        <small class="text-muted" id="showFirmwareUpdateSwitch-help">Install staged gateway firmware updates from HomeKit. Never enabled implicitly &mdash; the unit is unavailable while it updates</small>
                                     </div>
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" role="switch" id="showFirmwareUpdateSwitch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="showFirmwareUpdateSwitch" aria-describedby="showFirmwareUpdateSwitch-help">
                                     </div>
                                 </div>
                             </div>
@@ -378,7 +378,7 @@
 
             <!-- Authentication Tab -->
             <div class="tab-pane" id="tab-auth">
-                <h5 class="mb-3">Authentication</h5>
+                <h2 class="h5 mb-3">Authentication</h2>
 
                 <!-- Auth Mode Selector -->
                 <div class="mb-3">
@@ -559,12 +559,12 @@
                             <!-- Manual fallback section -->
                             <div class="accordion" id="manual-callback-section">
                                 <div class="accordion-item">
-                                    <h2 class="accordion-header">
+                                    <h3 class="accordion-header">
                                         <button class="accordion-button collapsed" type="button" id="manual-callback-toggle"
                                                 aria-expanded="false" aria-controls="manual-callback-collapse">
                                             Manual entry (if automatic redirect fails)
                                         </button>
-                                    </h2>
+                                    </h3>
                                     <div id="manual-callback-collapse" class="accordion-collapse collapse" role="region" aria-labelledby="manual-callback-toggle">
                                         <div class="accordion-body">
                                             <div class="alert alert-warning">
@@ -588,7 +588,7 @@
                                 <div class="wizard-success-icon bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px; font-size: 32px;">
                                     <i class="bi bi-check-lg"></i>
                                 </div>
-                                <h5>Authentication Successful!</h5>
+                                <h3 class="h5">Authentication Successful!</h3>
                                 <p id="success-message" class="text-muted">Your Daikin Cloud account is now connected.</p>
                             </div>
 
@@ -611,7 +611,7 @@
 
             <!-- Help Tab -->
             <div class="tab-pane" id="tab-help">
-                <h5 class="mb-3">Help & Information</h5>
+                <h2 class="h5 mb-3">Help &amp; Information</h2>
 
                 <!-- API Rate Limit -->
                 <div class="card mb-3">

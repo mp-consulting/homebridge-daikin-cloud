@@ -12,32 +12,26 @@ import { OnOffDataPointFeature } from '../on-off-data-point-feature';
 import { DataPaths } from '../../device/data-paths';
 import { DaikinFanDirectionVerticalModes } from '../../types';
 
-const verticalDirection = (operationMode: string): string => DataPaths.fanDirection(operationMode, 'vertical');
-
 export class ComfortAirflowFeature extends OnOffDataPointFeature {
   protected readonly spec = {
     name: 'Comfort airflow',
     subtype: 'comfort_airflow',
     configKey: 'showComfortAirflowSwitch',
     dataPoint: 'fanControl',
-    path: verticalDirection,
+    path: (operationMode: string) => DataPaths.fanDirection(operationMode, 'vertical'),
     onValue: DaikinFanDirectionVerticalModes.WIND_NICE,
     offValue: DaikinFanDirectionVerticalModes.STOP,
     capability: 'hasComfortAirflow',
+    skipWhenUnchanged: true,
   } as const;
 
   async handleSet(value: CharacteristicValue): Promise<void> {
-    if (!value && !(await this.handleGet())) {
-      this.log.debug(`[${this.name}] SET ${this.featureName} skipped — not active`);
-      return;
-    }
-    if (value) {
-      // Not every operation mode offers it (e.g. fan only).
-      const operationMode = String(this.getData('operationMode').value);
-      const offered = this.getData('fanControl', verticalDirection(operationMode)).values ?? [];
-      if (!offered.includes(DaikinFanDirectionVerticalModes.WIND_NICE)) {
-        await this.write(this.featureName, () => Promise.reject(new Error(`not available in ${operationMode} mode`)));
-      }
+    // Not every operation mode offers it (e.g. fan only).
+    const offered = this.getData(this.spec.dataPoint, this.currentPath()).values ?? [];
+    if (value && !offered.includes(this.spec.onValue)) {
+      this.log.warn(`[${this.name}] ${this.featureName}: not available in ${this.currentOperationMode()} mode`);
+      const { HapStatusError, HAPStatus } = this.platform.api.hap;
+      throw new HapStatusError(HAPStatus.SERVICE_COMMUNICATION_FAILURE);
     }
     await super.handleSet(value);
   }

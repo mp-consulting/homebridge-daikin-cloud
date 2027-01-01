@@ -31,6 +31,12 @@ export interface OnOffDataPointSpec {
   offValue: string;
   /** Detected capability that decides isSupported(). */
   capability: BooleanCapability;
+  /**
+   * Skip the write when the switch already reads the requested state. Needed
+   * when the data point has more than two values: `offValue` would otherwise
+   * overwrite a third state that also reads as off.
+   */
+  skipWhenUnchanged?: boolean;
 }
 
 export abstract class OnOffDataPointFeature extends BaseFeature {
@@ -59,7 +65,7 @@ export abstract class OnOffDataPointFeature extends BaseFeature {
   }
 
   async handleGet(): Promise<CharacteristicValue> {
-    const isOn = this.getData(this.spec.dataPoint, this.currentPath()).value === this.spec.onValue;
+    const isOn = this.isOn();
     this.log.debug(
       `[${this.name}] GET ${this.featureName}: ${isOn}, last update: ${this.device.getLastUpdated()}`,
     );
@@ -67,15 +73,25 @@ export abstract class OnOffDataPointFeature extends BaseFeature {
   }
 
   async handleSet(value: CharacteristicValue): Promise<void> {
+    if (this.spec.skipWhenUnchanged && Boolean(value) === this.isOn()) {
+      this.log.debug(`[${this.name}] SET ${this.featureName} skipped — already ${value ? 'on' : 'off'}`);
+      return;
+    }
     this.log.debug(`[${this.name}] SET ${this.featureName} to: ${value}`);
     await this.setData(this.spec.dataPoint, value ? this.spec.onValue : this.spec.offValue, this.currentPath());
   }
 
-  private currentPath(): string | undefined {
-    if (!this.spec.path) {
-      return undefined;
-    }
+  protected isOn(): boolean {
+    return this.getData(this.spec.dataPoint, this.currentPath()).value === this.spec.onValue;
+  }
+
+  protected currentOperationMode(): string {
     const operationMode = this.getData('operationMode').value;
-    return this.spec.path(typeof operationMode === 'string' && operationMode ? operationMode : DaikinOperationModes.AUTO);
+    return typeof operationMode === 'string' && operationMode ? operationMode : DaikinOperationModes.AUTO;
+  }
+
+  /** Path inside the data point for the current operation mode, when the spec has one. */
+  protected currentPath(): string | undefined {
+    return this.spec.path?.(this.currentOperationMode());
   }
 }

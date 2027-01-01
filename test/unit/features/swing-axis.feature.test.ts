@@ -101,4 +101,10 @@ describe('Vertical and Horizontal swing switches', () => {
     await on('vertical').handleSetRequest(false, undefined as any);
     expect(writes()).toEqual([]);
   });
+
+  it('skip the write when the axis is already swinging', async () => {
+    const { on, writes } = build(swinging({ vertical: 'swing' }), BOTH);
+    await on('vertical').handleSetRequest(true, undefined as any);
+    expect(writes()).toEqual([]);
+  });
 });

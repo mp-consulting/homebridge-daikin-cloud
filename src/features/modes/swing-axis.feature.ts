@@ -9,35 +9,25 @@
  * off here, and turning swing off leaves it running.
  */
 
-import type { CharacteristicValue } from 'homebridge';
 import { OnOffDataPointFeature } from '../on-off-data-point-feature';
 import { DataPaths } from '../../device/data-paths';
-import { DaikinFanDirectionHorizontalModes } from '../../types';
+import { DaikinFanDirectionHorizontalModes, DaikinFanDirectionVerticalModes } from '../../types';
 
-abstract class SwingAxisFeature extends OnOffDataPointFeature {
-  async handleSet(value: CharacteristicValue): Promise<void> {
-    if (!value && !(await this.handleGet())) {
-      this.log.debug(`[${this.name}] SET ${this.featureName} skipped — not swinging`);
-      return;
-    }
-    await super.handleSet(value);
-  }
-}
-
-export class VerticalSwingFeature extends SwingAxisFeature {
+export class VerticalSwingFeature extends OnOffDataPointFeature {
   protected readonly spec = {
     name: 'Vertical swing',
     subtype: 'vertical_swing',
     configKey: 'showVerticalSwingSwitch',
     dataPoint: 'fanControl',
     path: (operationMode: string) => DataPaths.fanDirection(operationMode, 'vertical'),
-    onValue: DaikinFanDirectionHorizontalModes.SWING,
-    offValue: DaikinFanDirectionHorizontalModes.STOP,
+    onValue: DaikinFanDirectionVerticalModes.SWING,
+    offValue: DaikinFanDirectionVerticalModes.STOP,
     capability: 'hasSwingModeVertical',
+    skipWhenUnchanged: true,
   } as const;
 }
 
-export class HorizontalSwingFeature extends SwingAxisFeature {
+export class HorizontalSwingFeature extends OnOffDataPointFeature {
   protected readonly spec = {
     name: 'Horizontal swing',
     subtype: 'horizontal_swing',
@@ -47,5 +37,6 @@ export class HorizontalSwingFeature extends SwingAxisFeature {
     onValue: DaikinFanDirectionHorizontalModes.SWING,
     offValue: DaikinFanDirectionHorizontalModes.STOP,
     capability: 'hasSwingModeHorizontal',
+    skipWhenUnchanged: true,
   } as const;
 }
