@@ -5,6 +5,10 @@
  * the current operation mode. Shared by the HeaterCooler SwingMode, the
  * separate Fan service and the Oscillation switch so all three agree on what
  * "swinging" means and which axes get written.
+ *
+ * The vertical axis has a third value, Comfort airflow ('windNice'). It is not
+ * a swing: it reads as off here, and turning swing off leaves it running.
+ * Turning swing on replaces it, as both are settings of the same flap.
  */
 
 import type { DaikinCloudDevice } from '../../api';
@@ -12,6 +16,7 @@ import type { FanAxis } from '../../device/data-paths';
 import { DataPaths } from '../../device/data-paths';
 import { DaikinFanDirectionHorizontalModes, DaikinOperationModes } from '../../types';
 
+// 'swing' and 'stop' are the same values on both axes.
 const SWING = DaikinFanDirectionHorizontalModes.SWING;
 const STOP = DaikinFanDirectionHorizontalModes.STOP;
 
@@ -40,21 +45,26 @@ export class SwingController {
     return this.hasAxis('vertical') || this.hasAxis('horizontal');
   }
 
-  /** Off only when an axis that exists is stopped. */
+  /** On when every axis that exists is swinging. */
   isSwinging(): boolean {
-    return AXES.every(axis => this.axisValue(axis) !== STOP);
+    return AXES.every(axis => {
+      const current = this.axisValue(axis);
+      return current === undefined || current === SWING;
+    });
   }
 
   describe(): string {
     return `vertical: ${this.axisValue('vertical') ?? null}, horizontal: ${this.axisValue('horizontal') ?? null}`;
   }
 
-  /** Axes whose current value differs from the requested state (equality guard). */
+  /**
+   * Axes to write for the requested state: on, every axis that is not swinging
+   * yet; off, only the axes that are swinging (so Comfort airflow is kept).
+   */
   axesToWrite(enabled: boolean): FanAxis[] {
-    const target = enabled ? SWING : STOP;
     return AXES.filter(axis => {
       const current = this.axisValue(axis);
-      return current !== undefined && current !== target;
+      return current !== undefined && (current === SWING) !== enabled;
     });
   }
 

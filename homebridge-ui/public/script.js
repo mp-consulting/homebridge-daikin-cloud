@@ -874,6 +874,7 @@ const Settings = {
   // Feature switches that honour the legacy "Show Extra Features" flag as their default.
   FEATURE_KEYS: [
     'showPowerfulMode', 'showEconoMode', 'showStreamerMode',
+    'showIntelligentEyeMode',
     'showOutdoorSilentMode', 'showIndoorSilentMode', 'showAutoFanMode',
     'showOscillationSwitch', 'showDryMode', 'showFanOnlyMode',
     'showHolidayMode',
@@ -881,8 +882,9 @@ const Settings = {
 
   // Standalone toggles that default to off (never enabled implicitly by the legacy flag).
   STANDALONE_KEYS: [
+    'showVerticalSwingSwitch', 'showHorizontalSwingSwitch',
     'showSeparateFanControl', 'showRoomTemperatureSensor', 'showOutdoorTemperatureSensor',
-    'showFirmwareUpdateSwitch',
+    'showComfortAirflowSwitch', 'showFirmwareUpdateSwitch',
   ],
 
   async load() {
