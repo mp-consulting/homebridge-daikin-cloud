@@ -34,6 +34,7 @@ export const FEATURE_CONFIG_KEYS = {
     'showPowerfulMode',
     'showEconoMode',
     'showStreamerMode',
+    'showIntelligentEyeMode',
     'showOutdoorSilentMode',
     'showIndoorSilentMode',
     'showAutoFanMode',

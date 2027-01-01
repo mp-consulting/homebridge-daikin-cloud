@@ -42,6 +42,11 @@ export enum DaikinStreamerModes {
     OFF = 'off',
 }
 
+export enum DaikinIntelligentEyeModes {
+    ON = 'on',
+    OFF = 'off',
+}
+
 export enum DaikinOutdoorSilentModes {
     ON = 'on',
     OFF = 'off',

@@ -21,6 +21,7 @@ A [Homebridge](https://homebridge.io) plugin that integrates Daikin air conditio
   - Powerful mode (`showPowerfulMode`)
   - Econo mode (`showEconoMode`)
   - Streamer mode (`showStreamerMode`)
+  - Intelligent Eye (`showIntelligentEyeMode`)
   - Outdoor silent mode (`showOutdoorSilentMode`)
   - Indoor quiet mode (`showIndoorSilentMode`)
   - Auto fan mode (`showAutoFanMode`)
@@ -152,6 +153,7 @@ Add the platform to your Homebridge `config.json`:
 | `showPowerfulMode` | boolean | follows `showExtraFeatures` | Show Powerful mode switch |
 | `showEconoMode` | boolean | follows `showExtraFeatures` | Show Econo mode switch |
 | `showStreamerMode` | boolean | follows `showExtraFeatures` | Show Streamer mode switch |
+| `showIntelligentEyeMode` | boolean | follows `showExtraFeatures` | Show Intelligent Eye switch: turns the unit's motion sensor function on or off (does not report motion to HomeKit) |
 | `showOutdoorSilentMode` | boolean | follows `showExtraFeatures` | Show Outdoor Silent mode switch |
 | `showIndoorSilentMode` | boolean | follows `showExtraFeatures` | Show Indoor Silent mode switch |
 | `showAutoFanMode` | boolean | follows `showExtraFeatures` | Show Auto fan mode switch (toggles fan speed between auto and manual) |

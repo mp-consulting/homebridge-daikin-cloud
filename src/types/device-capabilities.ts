@@ -18,6 +18,7 @@ export interface DeviceCapabilities {
     hasPowerfulMode: boolean;
     hasEconoMode: boolean;
     hasStreamerMode: boolean;
+    hasIntelligentEyeMode: boolean;
     hasOutdoorSilentMode: boolean;
     hasIndoorSilentMode: boolean;
     hasAutoFanMode: boolean;

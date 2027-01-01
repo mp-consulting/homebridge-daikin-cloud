@@ -77,6 +77,7 @@ export class DeviceCapabilityDetector {
       hasPowerfulMode: this.hasFeature('powerfulMode'),
       hasEconoMode: this.hasFeature('econoMode'),
       hasStreamerMode: this.hasFeature('streamerMode'),
+      hasIntelligentEyeMode: this.hasFeature('intelligentEyeMode'),
       hasOutdoorSilentMode: this.hasFeature('outdoorSilentMode'),
       hasIndoorSilentMode: this.detectIndoorSilentMode(),
       hasAutoFanMode: this.detectAutoFanMode(),
