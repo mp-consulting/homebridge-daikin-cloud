@@ -1,6 +1,7 @@
 export * from './powerful-mode.feature';
 export * from './econo-mode.feature';
 export * from './streamer-mode.feature';
+export * from './intelligent-eye-mode.feature';
 export * from './outdoor-silent-mode.feature';
 export * from './indoor-silent-mode.feature';
 export * from './auto-fan-mode.feature';

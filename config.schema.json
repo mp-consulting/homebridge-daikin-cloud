@@ -125,6 +125,12 @@
         "required": false,
         "description": "Air purification (Streamer) (only if supported by your device). When not set, follows 'Show Extra Features'."
       },
+      "showIntelligentEyeMode": {
+        "title": "Intelligent Eye Switch",
+        "type": "boolean",
+        "required": false,
+        "description": "Turn the unit's Intelligent Eye motion sensor function on or off (only if supported by your device). Does not report motion to HomeKit. When not set, follows 'Show Extra Features'."
+      },
       "showOutdoorSilentMode": {
         "title": "Outdoor Silent Mode Switch",
         "type": "boolean",
@@ -299,6 +305,7 @@
         "showPowerfulMode",
         "showEconoMode",
         "showStreamerMode",
+        "showIntelligentEyeMode",
         "showOutdoorSilentMode",
         "showIndoorSilentMode",
         "showAutoFanMode",

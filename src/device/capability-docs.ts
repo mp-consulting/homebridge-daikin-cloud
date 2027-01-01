@@ -22,6 +22,9 @@ export function getCapabilitySummary(capabilities: DeviceCapabilities): string {
   if (capabilities.hasStreamerMode) {
     features.push('streamer');
   }
+  if (capabilities.hasIntelligentEyeMode) {
+    features.push('intelligent-eye');
+  }
   if (capabilities.hasOutdoorSilentMode) {
     features.push('outdoor-silent');
   }

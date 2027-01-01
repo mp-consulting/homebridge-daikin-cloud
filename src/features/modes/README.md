@@ -9,6 +9,7 @@ Individual feature implementations for optional Daikin device capabilities.
 | `powerful-mode.feature.ts` | Powerful Mode | Boost heating/cooling performance |
 | `econo-mode.feature.ts` | Econo Mode | Energy-saving operation |
 | `streamer-mode.feature.ts` | Streamer Mode | Air purification |
+| `intelligent-eye-mode.feature.ts` | Intelligent Eye | Motion sensor function on/off |
 | `outdoor-silent-mode.feature.ts` | Outdoor Silent | Reduce outdoor unit noise |
 | `indoor-silent-mode.feature.ts` | Indoor Silent | Reduce indoor unit noise (fan speed) |
 | `dry-operation-mode.feature.ts` | Dry Operation | Enable dry mode via switch |

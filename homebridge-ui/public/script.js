@@ -874,6 +874,7 @@ const Settings = {
   // Feature switches that honour the legacy "Show Extra Features" flag as their default.
   FEATURE_KEYS: [
     'showPowerfulMode', 'showEconoMode', 'showStreamerMode',
+    'showIntelligentEyeMode',
     'showOutdoorSilentMode', 'showIndoorSilentMode', 'showAutoFanMode',
     'showOscillationSwitch', 'showDryMode', 'showFanOnlyMode',
     'showHolidayMode',
